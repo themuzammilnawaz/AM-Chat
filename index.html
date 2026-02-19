@@ -1,726 +1,249 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AM Private Chat - Premium</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AM Private Chat</title>
+<meta name="theme-color" content="#075E54">
+
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+html,body{
+margin:0;
+padding:0;
+height:100%;
+font-family:system-ui,-apple-system,sans-serif;
+background:#efeae2;
 }
 
-body {
-    height: 100vh;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-    overflow: hidden;
+/* JOIN SCREEN */
+.join-screen{
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+height:100dvh;
+gap:12px;
+padding:20px;
 }
 
-/* Animated Background */
-body::before {
-    content: '';
-    position: absolute;
-    width: 200%;
-    height: 200%;
-    background: linear-gradient(
-        45deg,
-        transparent 30%,
-        rgba(255, 255, 255, 0.1) 50%,
-        transparent 70%
-    );
-    animation: shimmer 15s infinite linear;
+.join-screen input{
+width:100%;
+max-width:300px;
+padding:12px;
+border-radius:8px;
+border:1px solid #ccc;
+font-size:16px;
 }
 
-@keyframes shimmer {
-    0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
-    100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+.join-screen button{
+padding:12px;
+width:100%;
+max-width:300px;
+border:none;
+background:#075E54;
+color:white;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;
 }
 
-.container {
-    width: 95%;
-    max-width: 450px;
-    height: 90vh;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-radius: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    position: relative;
-    z-index: 1;
-    transition: transform 0.3s ease;
+/* CHAT APP */
+.app{
+display:none;
+flex-direction:column;
+height:100dvh;
 }
 
-.container:hover {
-    transform: scale(1.02);
+header{
+background:#075E54;
+color:white;
+padding:12px 15px;
+display:flex;
+justify-content:space-between;
+align-items:center;
 }
 
-/* Header Styles */
-header {
-    padding: 20px;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.15);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    position: relative;
-    overflow: hidden;
+#chat{
+flex:1;
+overflow-y:auto;
+padding:10px;
+display:flex;
+flex-direction:column;
+gap:6px;
+-webkit-overflow-scrolling:touch;
 }
 
-header::before {
-    content: '💬';
-    position: absolute;
-    left: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 20px;
-    opacity: 0.8;
+.message{
+max-width:75%;
+padding:8px 12px;
+border-radius:8px;
+font-size:14px;
+word-wrap:break-word;
 }
 
-header::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: linear-gradient(
-        to bottom right,
-        rgba(255, 255, 255, 0.3) 0%,
-        transparent 50%,
-        transparent 100%
-    );
-    animation: headerGlow 6s ease-in-out infinite;
+.message.me{
+align-self:flex-end;
+background:#dcf8c6;
 }
 
-@keyframes headerGlow {
-    0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
-    100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+.message.other{
+align-self:flex-start;
+background:white;
 }
 
-.header-title {
-    font-size: 24px;
-    font-weight: bold;
-    color: white;
-    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-    letter-spacing: 1px;
+.message-time{
+font-size:11px;
+text-align:right;
+opacity:0.6;
+margin-top:2px;
 }
 
-#onlineStatus {
-    font-size: 13px;
-    margin-top: 5px;
-    padding: 4px 12px;
-    border-radius: 20px;
-    display: inline-block;
-    background: rgba(0, 0, 0, 0.3);
-    backdrop-filter: blur(5px);
-    animation: pulse 2s infinite;
+footer{
+display:flex;
+padding:8px;
+background:#f0f0f0;
+gap:6px;
+align-items:center;
+padding-bottom:calc(8px + env(safe-area-inset-bottom));
 }
 
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.8; }
+#input{
+flex:1;
+padding:10px 14px;
+border-radius:20px;
+border:1px solid #ccc;
+outline:none;
+font-size:16px;
 }
 
-/* Chat Area */
-#chat {
-    flex: 1;
-    padding: 20px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    scroll-behavior: smooth;
-}
-
-/* Custom Scrollbar */
-#chat::-webkit-scrollbar {
-    width: 6px;
-}
-
-#chat::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-}
-
-#chat::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 10px;
-    transition: background 0.3s;
-}
-
-#chat::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.5);
-}
-
-/* Message Bubbles */
-.message {
-    max-width: 80%;
-    padding: 12px 16px;
-    margin: 8px 0;
-    border-radius: 20px;
-    font-size: 14px;
-    position: relative;
-    animation: messagePop 0.3s ease-out;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-    line-height: 1.5;
-    word-wrap: break-word;
-}
-
-@keyframes messagePop {
-    0% {
-        opacity: 0;
-        transform: translateY(20px) scale(0.8);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-.message.me {
-    align-self: flex-end;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-bottom-right-radius: 4px;
-    color: white;
-}
-
-.message.other {
-    align-self: flex-start;
-    background: rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(10px);
-    border-bottom-left-radius: 4px;
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.message strong {
-    display: block;
-    font-size: 12px;
-    margin-bottom: 5px;
-    opacity: 0.9;
-    text-transform: capitalize;
-}
-
-.message-time {
-    font-size: 10px;
-    opacity: 0.6;
-    margin-top: 5px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
-}
-
-.tick {
-    font-size: 12px;
-    margin-left: 5px;
-    display: inline-flex;
-    align-items: center;
-}
-
-/* Typing Indicator */
-.typing-indicator {
-    align-self: flex-start;
-    background: rgba(255, 255, 255, 0.15);
-    padding: 12px 16px;
-    border-radius: 20px;
-    margin: 8px 0;
-    border-bottom-left-radius: 4px;
-    display: flex;
-    gap: 4px;
-}
-
-.typing-indicator span {
-    width: 8px;
-    height: 8px;
-    background: white;
-    border-radius: 50%;
-    animation: typingBounce 1.4s infinite ease-in-out;
-}
-
-.typing-indicator span:nth-child(1) { animation-delay: 0s; }
-.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
-.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
-
-@keyframes typingBounce {
-    0%, 60%, 100% { transform: translateY(0); }
-    30% { transform: translateY(-10px); }
-}
-
-/* Footer Input Area */
-footer {
-    display: flex;
-    padding: 15px;
-    background: rgba(255, 255, 255, 0.1);
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
-    gap: 10px;
-    align-items: center;
-}
-
-.input-wrapper {
-    flex: 1;
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-#input {
-    width: 100%;
-    padding: 12px 45px 12px 20px;
-    border-radius: 25px;
-    border: 2px solid transparent;
-    outline: none;
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-    font-size: 14px;
-    transition: all 0.3s ease;
-}
-
-#input:focus {
-    border-color: #667eea;
-    background: rgba(255, 255, 255, 0.25);
-    box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
-}
-
-#input::placeholder {
-    color: rgba(255, 255, 255, 0.6);
-}
-
-.emoji-btn {
-    position: absolute;
-    right: 12px;
-    background: none;
-    border: none;
-    font-size: 20px;
-    cursor: pointer;
-    padding: 5px;
-    border-radius: 50%;
-    transition: transform 0.2s;
-}
-
-.emoji-btn:hover {
-    transform: scale(1.2);
-}
-
-#sendBtn {
-    padding: 12px 25px;
-    border-radius: 25px;
-    border: none;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-    white-space: nowrap;
-}
-
-#sendBtn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-}
-
-#sendBtn:active {
-    transform: translateY(0);
-}
-
-/* Emoji Picker */
-.emoji-picker {
-    position: absolute;
-    bottom: 80px;
-    right: 15px;
-    background: white;
-    border-radius: 15px;
-    padding: 10px;
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: 5px;
-    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
-    z-index: 10;
-    max-height: 200px;
-    overflow-y: auto;
-}
-
-.emoji-picker button {
-    background: none;
-    border: none;
-    font-size: 20px;
-    padding: 5px;
-    cursor: pointer;
-    border-radius: 5px;
-    transition: background 0.2s;
-}
-
-.emoji-picker button:hover {
-    background: #f0f0f0;
-}
-
-/* Room Info */
-.room-info {
-    font-size: 12px;
-    background: rgba(0, 0, 0, 0.3);
-    padding: 4px 8px;
-    border-radius: 15px;
-    margin-top: 5px;
-    display: inline-block;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.room-info:hover {
-    background: rgba(0, 0, 0, 0.5);
-    transform: scale(1.05);
-}
-
-/* Notification Badge */
-.notification-badge {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: #ef4444;
-    color: white;
-    border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    animation: bounce 1s infinite;
-}
-
-@keyframes bounce {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.1); }
-}
-
-/* Mobile Responsive */
-@media (max-width: 480px) {
-    .container {
-        width: 100%;
-        height: 100vh;
-        border-radius: 0;
-    }
-    
-    .message {
-        max-width: 85%;
-    }
-    
-    #sendBtn {
-        padding: 12px 20px;
-    }
-}
-
-/* Loading Animation */
-.loading {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    gap: 10px;
-}
-
-.loading div {
-    width: 12px;
-    height: 12px;
-    background: white;
-    border-radius: 50%;
-    animation: loadingBounce 1s infinite;
-}
-
-.loading div:nth-child(2) { animation-delay: 0.2s; }
-.loading div:nth-child(3) { animation-delay: 0.4s; }
-
-@keyframes loadingBounce {
-    0%, 100% { transform: scale(1); opacity: 0.5; }
-    50% { transform: scale(1.5); opacity: 1; }
+#sendBtn{
+padding:8px 16px;
+border-radius:20px;
+border:none;
+background:#075E54;
+color:white;
+font-weight:600;
+cursor:pointer;
 }
 </style>
 </head>
+
 <body>
-<div class="container">
-    <header>
-        <div class="header-title">✨ AM Private Chat</div>
-        <div id="onlineStatus">Connecting...</div>
-        <div class="room-info" onclick="copyRoomId()" title="Click to copy Room ID">📋 Room: <span id="roomIdDisplay"></span></div>
-    </header>
 
-    <div id="chat">
-        <div class="loading">
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-    </div>
-
-    <footer>
-        <div class="input-wrapper">
-            <input id="input" type="text" placeholder="Type your message..." autocomplete="off">
-            <button class="emoji-btn" onclick="toggleEmojiPicker()">😊</button>
-        </div>
-        <button id="sendBtn" onclick="send()">Send</button>
-    </footer>
+<!-- JOIN SCREEN -->
+<div class="join-screen" id="joinScreen">
+<h2>Join Private Room</h2>
+<input type="text" id="nameInput" placeholder="Enter your name">
+<input type="text" id="roomInput" placeholder="Enter Room ID">
+<button onclick="joinRoom()">Join Chat</button>
 </div>
 
-<!-- Emoji Picker (Hidden by default) -->
-<div id="emojiPicker" class="emoji-picker" style="display: none;"></div>
+<!-- CHAT APP -->
+<div class="app" id="chatApp">
+<header>
+<div id="roomTitle"></div>
+<div id="onlineStatus"></div>
+</header>
+
+<div id="chat"></div>
+
+<footer>
+<input id="input" type="text" placeholder="Type a message">
+<button id="sendBtn">Send</button>
+</footer>
+</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { getDatabase, ref, push, onChildAdded, update, onValue, set, onDisconnect, remove }
+import { getDatabase, ref, push, onChildAdded, set, onDisconnect, onValue }
 from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyCzTYYDzfQl6Pd0rmIyzDYqfo3KFVTOkmg",
-    authDomain: "am-chat-2cb40.firebaseapp.com",
-    databaseURL: "https://am-chat-2cb40-default-rtdb.firebaseio.com",
-    projectId: "am-chat-2cb40",
-    storageBucket: "am-chat-2cb40.firebasestorage.app",
-    messagingSenderId: "688830095944",
-    appId: "1:688830095944:web:dadcdccfd9c0c20ca6ee7d"
+  apiKey: "AIzaSyCzTYYDzfQl6Pd0rmIyzDYqfo3KFVTOkmg",
+  authDomain: "am-chat-2cb40.firebaseapp.com",
+  databaseURL: "https://am-chat-2cb40-default-rtdb.firebaseio.com",
+  projectId: "am-chat-2cb40",
+  storageBucket: "am-chat-2cb40.firebasestorage.app",
+  messagingSenderId: "688830095944",
+  appId: "1:688830095944:web:dadcdccfd9c0c20ca6ee7d"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-// Room ID system with better UX
-let roomId = localStorage.getItem("roomId");
-if (!roomId) {
-    roomId = prompt("Enter Room ID to join/create:", "room_" + Math.random().toString(36).substr(2, 6));
-    if (roomId) {
-        localStorage.setItem("roomId", roomId);
-    }
+let username="";
+let roomId="";
+let chatRef;
+
+window.joinRoom=function(){
+
+username=document.getElementById("nameInput").value.trim();
+roomId=document.getElementById("roomInput").value.trim();
+
+if(!username || !roomId){
+alert("Name and Room ID required");
+return;
 }
 
-let username = localStorage.getItem("username");
-if (!username) {
-    username = prompt("Enter your name:", "User_" + Math.random().toString(36).substr(2, 4));
-    if (username) {
-        localStorage.setItem("username", username);
-    }
-}
+document.getElementById("joinScreen").style.display="none";
+document.getElementById("chatApp").style.display="flex";
 
-// Display room ID
-document.getElementById('roomIdDisplay').textContent = roomId;
+document.getElementById("roomTitle").innerText="Room: "+roomId;
 
-// References
-const messagesRef = ref(db, "chat/" + roomId);
-const presenceRef = ref(db, "presence/" + roomId + "/" + username);
-const typingRef = ref(db, "typing/" + roomId + "/" + username);
+chatRef=ref(db,"chat/"+roomId);
 
-// Online Presence
-set(presenceRef, {
-    online: true,
-    lastSeen: Date.now(),
-    name: username
-});
+const presenceRef=ref(db,"presence/"+roomId+"/"+username);
+set(presenceRef,true);
 onDisconnect(presenceRef).remove();
 
-// Remove loading animation
-setTimeout(() => {
-    const loading = document.querySelector('.loading');
-    if (loading) loading.remove();
-}, 1000);
-
-// Online Status
-const onlineStatus = document.getElementById("onlineStatus");
-const typingTimeout = {};
-
-onValue(ref(db, "presence/" + roomId), (snapshot) => {
-    const users = snapshot.val();
-    const count = users ? Object.keys(users).length : 0;
-    
-    if (count > 1) {
-        onlineStatus.innerHTML = '🟢 Online - ' + (count - 1) + ' other' + (count - 1 > 1 ? 's' : '');
-    } else {
-        onlineStatus.innerHTML = '🔴 Alone in room';
-    }
+onValue(ref(db,"presence/"+roomId),snapshot=>{
+const users=snapshot.val();
+const count=users?Object.keys(users).length:0;
+document.getElementById("onlineStatus").innerText=
+count>1?count+" online":"Alone";
 });
 
-// Typing indicator
-let typingTimer;
-document.getElementById('input').addEventListener('input', () => {
-    set(typingRef, true);
-    
-    clearTimeout(typingTimer);
-    typingTimer = setTimeout(() => {
-        remove(typingRef);
-    }, 2000);
-});
+onChildAdded(chatRef,data=>{
+const msg=data.val();
 
-// Listen for typing indicators
-onValue(ref(db, "typing/" + roomId), (snapshot) => {
-    const typingUsers = snapshot.val();
-    if (typingUsers) {
-        const usersTyping = Object.keys(typingUsers).filter(u => u !== username);
-        if (usersTyping.length > 0) {
-            showTypingIndicator(usersTyping);
-        } else {
-            hideTypingIndicator();
-        }
-    } else {
-        hideTypingIndicator();
-    }
-});
+const div=document.createElement("div");
+div.classList.add("message");
+div.classList.add(msg.name===username?"me":"other");
 
-// Typing indicator UI
-function showTypingIndicator(users) {
-    let existing = document.getElementById('typingIndicator');
-    if (!existing) {
-        existing = document.createElement('div');
-        existing.id = 'typingIndicator';
-        existing.className = 'typing-indicator';
-        document.getElementById('chat').appendChild(existing);
-    }
-    
-    if (users.length === 1) {
-        existing.innerHTML = '<span></span><span></span><span></span><span style="margin-left: 8px; font-size: 12px;">' + users[0] + ' is typing...</span>';
-    } else {
-        existing.innerHTML = '<span></span><span></span><span></span><span style="margin-left: 8px; font-size: 12px;">Multiple people typing...</span>';
-    }
+const time=new Date(msg.time)
+.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+
+div.innerHTML=`
+<strong style="font-size:12px">${msg.name}</strong>
+${msg.text}
+<div class="message-time">${time}</div>
+`;
+
+const chat=document.getElementById("chat");
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+});
 }
 
-function hideTypingIndicator() {
-    const existing = document.getElementById('typingIndicator');
-    if (existing) existing.remove();
-}
-
-// Send Message
-window.send = function() {
-    const input = document.getElementById("input");
-    const text = input.value.trim();
-    
-    if (text !== "") {
-        push(messagesRef, {
-            name: username,
-            text: text,
-            time: Date.now(),
-            status: "sent"
-        });
-        input.value = "";
-        remove(typingRef); // Clear typing indicator
-    }
-};
-
-// Send on Enter
-document.getElementById('input').addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        send();
-    }
+document.getElementById("sendBtn").addEventListener("click",send);
+document.getElementById("input").addEventListener("keypress",e=>{
+if(e.key==="Enter") send();
 });
 
-// Listen Messages
-onChildAdded(messagesRef, (data) => {
-    const msg = data.val();
-    const key = data.key;
-    
-    // Remove loading if present
-    const loading = document.querySelector('.loading');
-    if (loading) loading.remove();
-    
-    const div = document.createElement("div");
-    div.classList.add("message");
-    div.classList.add(msg.name === username ? "me" : "other");
-    
-    // Format time
-    const time = new Date(msg.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    
-    let tickHTML = "";
-    if (msg.name === username) {
-        if (msg.status === "sent") tickHTML = "✓";
-        if (msg.status === "delivered") tickHTML = "✓✓";
-        if (msg.status === "seen") tickHTML = "<span style='color: #34d399'>✓✓</span>";
-    }
-    
-    // Update status for messages from others
-    if (msg.name !== username && msg.status !== "seen") {
-        update(ref(db, "chat/" + roomId + "/" + key), { status: "seen" });
-    }
-    
-    div.innerHTML = `
-        <strong>${msg.name}</strong>
-        ${msg.text}
-        <div class="message-time">
-            ${time}
-            <span class="tick">${tickHTML}</span>
-        </div>
-    `;
-    
-    const chat = document.getElementById("chat");
-    chat.appendChild(div);
-    chat.scrollTop = chat.scrollHeight;
-    
-    // Play notification sound for new messages (if not from self)
-    if (msg.name !== username) {
-        playNotification();
-    }
-    
-    // Update delivered status for own messages
-    if (msg.name === username && msg.status === "sent") {
-        setTimeout(() => {
-            update(ref(db, "chat/" + roomId + "/" + key), { status: "delivered" });
-        }, 1000);
-    }
+function send(){
+if(!chatRef) return;
+const input=document.getElementById("input");
+if(!input.value.trim()) return;
+
+push(chatRef,{
+name:username,
+text:input.value,
+time:Date.now()
 });
 
-// Notification sound
-function playNotification() {
-    const audio = new Audio('data:audio/wav;base64,//uQRAAAAWMSLwUIYAAsYkXgoQwAEaYLWfkWgAI0wWs/ItAAAGDgYtAgAyN+QWaAAihwMWm4GpmRQ4UuKRBmABIJgAC/ddVVVf/dVwBBIJsAC/91VQj/+FVVVX/wAIJEAA');
-    audio.volume = 0.3;
-    audio.play().catch(() => {}); // Ignore errors if audio can't play
+input.value="";
 }
-
-// Emoji Picker
-const emojis = ['😊', '😂', '🤣', '❤️', '😍', '😒', '👌', '👍', '👎', '🔥', '✨', '⭐', '🎉', '🎊', '🎈', '🎁', '💯', '✅', '❌', '❓', '❔', '❗', '🔴', '🟢', '🔵', '⚫', '⚪', '🟤', '🟣', '🟠', '🟡', '🟢', '🔵', '🟣', '🟤', '⚫', '⚪', '🔴', '🟠', '🟡'];
-
-function initEmojiPicker() {
-    const picker = document.getElementById('emojiPicker');
-    emojis.forEach(emoji => {
-        const btn = document.createElement('button');
-        btn.textContent = emoji;
-        btn.onclick = () => {
-            const input = document.getElementById('input');
-            input.value += emoji;
-            input.focus();
-            toggleEmojiPicker();
-        };
-        picker.appendChild(btn);
-    });
-}
-
-window.toggleEmojiPicker = function() {
-    const picker = document.getElementById('emojiPicker');
-    picker.style.display = picker.style.display === 'none' ? 'grid' : 'none';
-};
-
-// Copy Room ID function
-window.copyRoomId = function() {
-    navigator.clipboard.writeText(roomId).then(() => {
-        const roomInfo = document.querySelector('.room-info');
-        const originalText = roomInfo.innerHTML;
-        roomInfo.innerHTML = '✅ Copied!';
-        setTimeout(() => {
-            roomInfo.innerHTML = originalText;
-        }, 2000);
-    });
-};
-
-// Initialize
-initEmojiPicker();
-
-// Clean up on page unload
-window.addEventListener('beforeunload', () => {
-    remove(presenceRef);
-    remove(typingRef);
-});
 </script>
+
 </body>
-</html
+</html>
