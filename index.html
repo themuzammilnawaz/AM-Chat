@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AM Neon Chat</title>
+<title>AM Private Chat</title>
 
 <style>
 *{box-sizing:border-box;}
@@ -14,7 +14,6 @@ font-family:Arial,sans-serif;
 display:flex;justify-content:center;align-items:center;
 color:#0f0;
 }
-
 .container{
 width:95%;max-width:450px;height:90vh;
 display:flex;flex-direction:column;
@@ -23,81 +22,70 @@ background:#050505;
 box-shadow:0 0 25px rgba(0,255,0,0.3);
 overflow:hidden;
 }
-
 header{
+position:relative;
 padding:15px;
 text-align:center;
 font-weight:bold;
 border-bottom:1px solid #0f0;
-box-shadow:0 0 10px #0f0 inset;
 }
-
 #onlineStatus{
-font-size:12px;
-margin-top:5px;
+font-size:12px;margin-top:5px;
 }
-
+.logoutBtn{
+position:absolute;
+right:10px;top:10px;
+background:black;
+border:1px solid #0f0;
+color:#0f0;
+padding:4px 8px;
+border-radius:10px;
+cursor:pointer;
+font-size:11px;
+}
 #chat{
-flex:1;
-padding:15px;
-overflow-y:auto;
-display:flex;
-flex-direction:column;
+flex:1;padding:15px;overflow-y:auto;
+display:flex;flex-direction:column;
 }
-
 .message{
 max-width:75%;
-padding:10px 14px;
-margin:6px 0;
+padding:10px 14px;margin:6px 0;
 border-radius:15px;
 font-size:14px;
 border:1px solid rgba(0,255,0,0.3);
 }
-
 .me{
 align-self:flex-end;
 background:rgba(0,255,0,0.1);
 box-shadow:0 0 10px rgba(0,255,0,0.4);
 }
-
 .other{
 align-self:flex-start;
 background:rgba(255,255,255,0.05);
 }
-
 .tick{
-font-size:11px;
-margin-left:6px;
+font-size:11px;margin-left:6px;
 }
-
 footer{
-display:flex;
-padding:10px;
+display:flex;padding:10px;
 border-top:1px solid #0f0;
 }
-
 input{
-flex:1;
-padding:10px;
+flex:1;padding:10px;
 border-radius:20px;
 border:1px solid #0f0;
-background:black;
-color:#0f0;
+background:black;color:#0f0;
 outline:none;
 }
-
 button{
-margin-left:10px;
-padding:10px 15px;
+margin-left:10px;padding:10px 15px;
 border-radius:20px;
 border:1px solid #0f0;
-background:black;
-color:#0f0;
+background:black;color:#0f0;
 cursor:pointer;
 }
 button:hover{
-background:#0f0;
-color:black;
+background:#0f0;color:black;
 }
 </style>
 </head>
@@ -105,8 +93,9 @@ color:black;
 <body>
 <div class="container">
 <header>
-AM Neon Chat ⚡
+AM Private Chat ⚡
 <div id="onlineStatus">Connecting...</div>
+<button class="logoutBtn" onclick="logout()">Logout</button>
 </header>
 
 <div id="chat"></div>
@@ -135,17 +124,24 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
+// ===== USER + ROOM SETUP =====
+let username = localStorage.getItem("username");
 let roomId = localStorage.getItem("roomId");
-if(!roomId){
-roomId = prompt("Enter Room ID:");
-localStorage.setItem("roomId",roomId);
+
+if (!username) {
+  username = prompt("Enter Your Name:");
+  localStorage.setItem("username", username);
 }
 
-const username = prompt("Enter Your Name:");
+if (!roomId) {
+  roomId = prompt("Enter Room ID:");
+  localStorage.setItem("roomId", roomId);
+}
+
 const messagesRef = ref(db,"chat/"+roomId);
 const presenceRef = ref(db,"presence/"+roomId+"/"+username);
 
-// Online presence
+// ===== ONLINE PRESENCE =====
 set(presenceRef,true);
 onDisconnect(presenceRef).remove();
 
@@ -156,6 +152,7 @@ document.getElementById("onlineStatus").textContent=
 count>1?"🟢 Friend Online":"🔴 Friend Offline";
 });
 
+// ===== SEND MESSAGE =====
 window.send=function(){
 const input=document.getElementById("input");
 if(input.value.trim()!==""){
@@ -169,6 +166,7 @@ input.value="";
 }
 };
 
+// ===== RECEIVE MESSAGE =====
 onChildAdded(messagesRef,(data)=>{
 const msg=data.val();
 const key=data.key;
@@ -181,7 +179,7 @@ let tick="";
 if(msg.name===username){
 if(msg.status==="sent") tick="✓";
 if(msg.status==="delivered") tick="✓✓";
-if(msg.status==="seen") tick="<span style='color:#0ff'>✓✓</span>";
+if(msg.status==="seen") tick="<span style='color:#00ffff'>✓✓</span>";
 }
 
 if(msg.name!==username){
@@ -200,6 +198,13 @@ if(msg.name===username && msg.status==="sent"){
 update(ref(db,"chat/"+roomId+"/"+key),{status:"delivered"});
 }
 });
+
+// ===== LOGOUT =====
+window.logout=function(){
+localStorage.removeItem("username");
+localStorage.removeItem("roomId");
+location.reload();
+};
 </script>
 </body>
 </html>
